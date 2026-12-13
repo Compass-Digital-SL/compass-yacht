@@ -957,6 +957,7 @@ function setupLogbook() {
       card.style.opacity = (i ? op * (1 - fade) : op).toFixed(3);
       card.style.zIndex = String(100 - i); // nearer photos (lower i) stay in front of the ones still coming
       card.style.visibility = card.style.opacity < 0.01 ? 'hidden' : 'visible';
+      card.dataset.depth = d.toFixed(3);
       if (d > -0.5) front = i;
     });
     intro.style.opacity = fade.toFixed(3);
@@ -971,6 +972,15 @@ function setupLogbook() {
     tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; queue();
   });
   section.addEventListener('pointerleave', () => { tx = 0; ty = 0; queue(); });
+  // A tap on a tilted 3D photo can miss its button in some browsers, so the stage finds the nearest photo under the pointer.
+  section.querySelector('.logbook-stage').addEventListener('click', (e) => {
+    if (e.target.closest('.log-open, a')) return;
+    const hit = cards
+      .filter((c) => c.style.visibility !== 'hidden' && Number(c.style.opacity) > 0.4)
+      .filter((c) => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; })
+      .sort((a, b) => Number(b.dataset.depth) - Number(a.dataset.depth))[0];
+    if (hit) hit.querySelector('.log-open').click();
+  });
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', () => { measure(); queue(); });
   addEventListener('load', () => { measure(); queue(); });

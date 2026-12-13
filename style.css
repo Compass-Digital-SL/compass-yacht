@@ -247,7 +247,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   font-size: 0.875rem; color: var(--mist-2); font-variant-numeric: tabular-nums; letter-spacing: 0.06em;
 }
 .log-now { color: var(--paper); }
-.has-3d main .log-open, .has-3d main .log-credit { pointer-events: auto; }
+.has-3d main .logbook-stage { pointer-events: auto; }
 
 .log-viewer {
   width: min(96vw, 1280px); max-height: 94svh; padding: 0; border: 0; border-radius: var(--r-panel);
