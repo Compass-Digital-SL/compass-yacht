@@ -2,13 +2,12 @@
 import * as THREE from 'three';
 import { Water, Sky } from 'three';
 
-// Contacts: Harsha fills these in for a real launch. Empty values show "To be added".
+// Contacts: Compass Digital's own details, since this is a Compass Digital concept page.
 const CONFIG = {
-  whatsapp: '',
-  email: '',
-  phone: '',
-  address: '',
-  instagram: '',
+  whatsapp: '94763651998',
+  email: 'info@compassdigital.space',
+  phone: '+94 76 365 1998',
+  address: 'Colombo, Sri Lanka',
 };
 
 const root = document.documentElement;
@@ -59,7 +58,7 @@ function setupForm() {
     const dateValue = data.get('date');
     const date = dateValue ? dateFmt.format(new Date(dateValue + 'T00:00:00')) : 'Flexible';
     const lines = [
-      'Hello Halyard House, I would like to plan a charter.',
+      'Hello Compass Digital, I saw the Halyard House concept and would like to plan a charter.',
       `Kind of sail: ${data.get('format')}`,
       `Coast: ${data.get('coast')}`,
       `Preferred date: ${date}`,

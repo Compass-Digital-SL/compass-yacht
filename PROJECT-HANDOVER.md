@@ -6,9 +6,9 @@ Concept landing page for the Compass Digital showcase. Built 2026-12-13.
 
 - Brand name "Halyard House" (English name, Harsha's call on 2026-12-13): `index.html` (title,
   meta, JSON-LD, header, footer), `script.js` (message text), `DESIGN.md`, `assets/og.jpg`.
-- Contacts: `script.js` lines 6-12, the `CONFIG` object (`whatsapp`, `email`, `phone`, `address`,
-  `instagram`). All empty; the footer shows "To be added" and the form opens WhatsApp or email with
-  no recipient.
+- Contacts: `script.js` lines 6-11, the `CONFIG` object (`whatsapp`, `email`, `phone`, `address`).
+  They hold Compass Digital's own details (Harsha, 2026-12-13: use Compass Digital details on all
+  landing pages). Social links are left out until real ones exist.
 - Sample data marked `data-sample` in `index.html`: the hull, deck and cabin spec lines (13 m sloop,
   up to eight guests, two double cabins) and the three charter formats in the form. Replace with the
   real boat's figures and the real offer.

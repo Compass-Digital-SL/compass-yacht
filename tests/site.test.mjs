@@ -52,11 +52,15 @@ test('no placeholder text or invented contacts', () => {
   assert.doesNotMatch(html, /★|rating|testimonial|reviews?\b/i);
 });
 
-test('CONFIG values are empty strings', () => {
+test('CONFIG holds Compass Digital contacts only', () => {
   const block = js.match(/const CONFIG = \{([\s\S]*?)\};/)[1];
-  const values = [...block.matchAll(/(\w+):\s*'([^']*)'/g)];
-  assert.ok(values.length >= 5);
-  for (const [, key, value] of values) assert.equal(value, '', `${key} should be empty`);
+  const values = Object.fromEntries([...block.matchAll(/(\w+):\s*'([^']*)'/g)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(values, {
+    whatsapp: '94763651998',
+    email: 'info@compassdigital.space',
+    phone: '+94 76 365 1998',
+    address: 'Colombo, Sri Lanka',
+  });
 });
 
 test('JSON-LD parses and says concept', () => {
