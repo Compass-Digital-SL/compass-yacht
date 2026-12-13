@@ -951,7 +951,7 @@ function setupLogbook() {
       const x = (i % 2 ? -1 : 1) * side * innerWidth * (1 - Math.min(1, Math.max(0, d + 0.15)) * 0.85);
       const y = (i % 3 - 1) * innerHeight * 0.04;
       const rot = (i % 2 ? 1 : -1) * 10 * Math.max(0, -d) + tiltX * 6;
-      const op = d < -2.2 ? 0 : d < -1.4 ? (d + 2.2) / 0.8 : d < 0.35 ? 1 : Math.max(0, 1 - (d - 0.35) / 0.35);
+      const op = d < -1.6 ? 0 : d < -0.9 ? (d + 1.6) / 0.7 : d < 0.35 ? 1 : Math.max(0, 1 - (d - 0.35) / 0.35);
       card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rot.toFixed(2)}deg) rotateX(${(-tiltY * 5).toFixed(2)}deg)`;
       card.style.opacity = op.toFixed(3);
       card.style.zIndex = String(10 + i);
