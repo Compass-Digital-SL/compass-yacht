@@ -155,6 +155,21 @@ main { position: relative; z-index: 2; }
 .coasts .icon { color: var(--brass-deep); }
 .coasts strong { color: var(--ink); font-weight: 500; margin-right: var(--s2); }
 
+/* Line-drawing details stand in for the 3D scene when it can't run */
+.detail { display: none; }
+.no-3d .detail {
+  display: block; align-self: center; aspect-ratio: 4 / 3; grid-row: 1;
+  background: var(--raised) url("assets/img/scene-poster.svg") no-repeat;
+  border: 1px solid var(--hairline); border-radius: var(--r-panel);
+}
+.no-3d .side-left .detail { grid-column: 7 / span 6; }
+.no-3d .side-right .detail { grid-column: 1 / span 6; }
+.no-3d .detail-hull { background-size: 150% auto; background-position: 50% 92%; }
+.no-3d .detail-deck { background-size: 190% auto; background-position: 28% 58%; }
+.no-3d .detail-cabin { background-size: 240% auto; background-position: 58% 56%; }
+.no-3d .detail-rig { background-size: 120% auto; background-position: 50% 12%; }
+.no-3d .detail-whole { background-size: auto 92%; background-position: 50% 50%; }
+
 /* Plan form */
 .plan { min-height: auto; padding-bottom: var(--s9); }
 .has-3d .plan .card { position: relative; top: auto; }
@@ -200,6 +215,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Tablet and phone */
 @media (max-width: 1023px) {
+  .no-3d .side-left .detail, .no-3d .side-right .detail { grid-column: 1 / span 12; grid-row: auto; order: -1; aspect-ratio: 16 / 10; }
   .side-left .card, .side-right .card, .side-left .card-form { grid-column: 1 / span 12; max-width: 620px; }
   .side-right .card { justify-self: end; }
   .draught { display: none !important; }
