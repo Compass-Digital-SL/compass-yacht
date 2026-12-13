@@ -1,11 +1,11 @@
-# Project handover: Keelwright (compass-yacht)
+# Project handover: Halyard House (compass-yacht)
 
 Concept landing page for the Compass Digital showcase. Built 2026-12-13.
 
 ## Replace before a real launch
 
-- Brand name "Keelwright" is a proposal awaiting sign-off: `index.html` (title, meta, JSON-LD,
-  header, footer), `script.js` (message text), `DESIGN.md`, `assets/og.jpg`.
+- Brand name "Halyard House" (English name, Harsha's call on 2026-12-13): `index.html` (title,
+  meta, JSON-LD, header, footer), `script.js` (message text), `DESIGN.md`, `assets/og.jpg`.
 - Contacts: `script.js` lines 6-12, the `CONFIG` object (`whatsapp`, `email`, `phone`, `address`,
   `instagram`). All empty; the footer shows "To be added" and the form opens WhatsApp or email with
   no recipient.

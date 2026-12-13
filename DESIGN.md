@@ -1,10 +1,13 @@
 ---
-brand: Keelwright (proposed name, fictional Compass Digital concept)
+brand: Halyard House (fictional Compass Digital concept; English name chosen 2026-12-13)
 colors:
-  ground: "#F6F6F3"        # drafting paper
-  raised: "#FFFFFF"        # cards, inputs, footer
+  sky: "#B9D5E6"           # backdrop before the 3D loads and without WebGL
+  horizon: "#E4EEF3"
+  sea: "#0A3A4F"
+  sea-deep: "#052231"
+  raised: "#FFFFFF"        # inputs, footer
+  glass: "rgba(255,255,255,0.82)"  # frosted cards over sky and sea (backdrop blur 18px)
   hairline: "#DEDDD6"      # borders, rules
-  grid: "rgba(20,33,61,0.05)"  # faint drafting grid on the ground
   text-primary: "#14213D"  # navy ink, text only
   text-secondary: "#3E4A63"
   text-muted: "#5E6779"
@@ -29,48 +32,55 @@ motion: { fast: 160ms, mid: 320ms, easing: "cubic-bezier(0.16,1,0.3,1)", scrub: 
 breakpoints: { phone: "<768px", tablet: "768-1023px", desktop: ">=1024px" }
 ---
 
-# Keelwright design notes
+# Halyard House design notes
 
 **Product.** A concept crewed sailing-yacht charter for day sails and short nights at anchor off
 Sri Lanka's south and east coasts, for couples, families and small groups.
 
 **Character.** Measured, sun-warm, precise.
 
-**World.** The shipwright's lines plan: drafting paper, navy ink, brass instruments. Candidates
-considered: a sunset deck (the obvious one, dropped), a marina pontoon, a sail loft, a chandlery,
-a nautical chart, a ship's log, the lines plan. The lines plan won because it carries an exploded
-technical story and passes the org difference test (first light, brass and Bodoni page).
+**World.** Open water on a clear late morning: a real-looking yacht on a moving, reflective sea
+under a physically based sky. Harsha asked on 2026-12-13 for a real 3D look in place of a drawn
+one, and for the boat to be more interactive; the earlier lines-plan (drafting paper) world was
+dropped for that reason.
 
-**Moment.** The 3D yacht: it rises in on load, then comes apart into hull, deck, cabin and rig as
-you scroll, and goes back together beside the charter form.
+**Moment.** The yacht rides the swell, rises in on load, can be dragged to turn it, then comes
+apart into hull, deck, cabin and rig as you scroll and goes back together beside the charter form.
 
 **Signature.** Draught marks: a thin brass ruler numbered 0 to 5 on the left edge that fills as the
 story moves, like the depth marks painted on a hull. Used once, nowhere else.
 
-**Scroll story.** 0 hero (whole boat, three-quarter bow view) → 1 hull (keel, brass boot stripe) →
-2 deck (teak, brass wheel and winches) → 3 cabin (coach roof) → 4 rig (mast, sails; the monsoon
-seasons) → 5 reassembled beside "Plan your charter".
+**Scroll story.** 0 hero (whole boat, three-quarter bow view, horizon in frame) → 1 hull (navy
+topsides, white boot top, gold cove stripe) → 2 deck (laid teak, wheel, winches, pulpits) →
+3 cabin (coach roof, dark glass, teak grab rails) → 4 rig (mast, spreaders, cross-cut sails; the
+monsoon seasons) → 5 reassembled beside "Plan your charter", backlit by the sun.
 
 **Main action.** Plan a charter (form writes a WhatsApp or email message; nothing is booked).
 
 ## Choices
 
-- Hero: object-led (copy left, the 3D yacht large on the right).
-- 3D: three.js r187, one procedural yacht (lofted hull, extruded keel, rudder and coach roof,
-  cambered sail meshes), PBR materials lit by RoomEnvironment, one soft shadow on the ground.
+- Hero: object-led (copy on a frosted panel left, the yacht large on the right of the sea).
+- 3D: three.js r187. Sky and Water from three's examples (sun glitter, reflections of the boat),
+  environment light generated from the same sky, one sun with soft shadows. Procedural yacht:
+  lofted hull in clearcoated navy gelcoat, canvas-drawn laid teak with caulked seams, polished
+  stainless and alloy, cross-cut sailcloth texture. Water normal map generated for this page.
+- Interaction: drag (mouse or finger, horizontally) to turn the boat, with inertia; it eases back
+  to the story's view when you move to another chapter. Four markers on the whole boat jump to
+  each chapter. The camera never goes below the sea.
 - Scroll story: exploded object (pattern 3). Native scroll; cards are sticky, the scene is damped
-  toward a scroll-mapped state. No scroll-jacking.
-- Fallback: without WebGL, under reduced motion or on low-power phones, the page shows the
-  line-drawing poster (`assets/img/scene-poster.svg`) and plain stacked chapters.
+  toward a scroll-mapped state. No scroll-jacking. The hull stays in the water; deck, cabin and
+  rig lift above it.
+- Fallback: without WebGL the chapters stack over a still sky-and-sea gradient. Reduced motion
+  keeps the 3D but stops the swell, the moving water and the intro.
 
 ## Do
 
-- Keep navy for text only; brass for rules, marks, focus and the 3D fittings.
-- Keep chrome quiet: one brass button per view, everything else ink on paper.
+- Keep navy for text and the hull; brass for rules, marks, focus and fittings.
+- Keep chrome quiet: one brass button per view, frosted panels for every block of text.
 - Sentence case everywhere; headings are statements that contain a noun.
 
 ## Don't
 
 - No photos posing as the brand's boat or crew; no prices, ratings or reviews.
-- No gradients, glows, glass blur, eyebrow labels or uppercase tracked labels.
+- No eyebrow labels or uppercase tracked labels.
 - Don't reuse Bodoni Moda as a display face on another org page.

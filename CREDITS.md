@@ -15,12 +15,18 @@
 ## Icons
 
 Lucide (lucide-static 1.91.0, ISC licence): arrow-right, arrow-down, wind, message-circle, mail,
-inlined as SVG.
+move-horizontal, inlined as SVG.
+
+## 3D
+
+- Sky and Water shaders from three.js examples (`examples/jsm/objects/Sky.js`, `Water.js`, MIT),
+  bundled into the three.js file above.
 
 ## Images
 
-- `assets/img/scene-poster.svg`, `assets/og.jpg`, `assets/favicon.svg`: drawn for this concept
-  from the same procedural yacht, no third-party imagery.
+- `assets/img/water-normals.jpg`: water normal map generated for this concept (summed sine waves).
+- `assets/og.jpg`, `assets/favicon.svg`: made for this concept, no third-party imagery.
+- Teak and sailcloth textures are drawn in the browser at load time.
 - No stock photographs are used. Nothing on the page shows a real boat, crew or premises.
 
 ## Method

@@ -1,4 +1,4 @@
-/* Keelwright concept: tokens mirror DESIGN.md */
+/* Halyard House concept: tokens mirror DESIGN.md */
 @font-face { font-family: "Bodoni Moda"; src: url("assets/fonts/bodoni-moda-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bodoni Moda"; src: url("assets/fonts/bodoni-moda-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bodoni Moda"; src: url("assets/fonts/bodoni-moda-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
@@ -6,10 +6,13 @@
 @font-face { font-family: "Hanken Grotesk"; src: url("assets/fonts/hanken-grotesk-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 
 :root {
-  --ground: #F6F6F3;
+  --sky: #B9D5E6;
+  --horizon: #E4EEF3;
+  --sea: #0A3A4F;
+  --sea-deep: #052231;
   --raised: #FFFFFF;
+  --glass: rgba(255, 255, 255, 0.82);
   --hairline: #DEDDD6;
-  --grid: rgba(20, 33, 61, 0.05);
   --ink: #14213D;
   --ink-2: #3E4A63;
   --ink-3: #5E6779;
@@ -35,11 +38,8 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 16px); }
 body {
   margin: 0;
-  background-color: var(--ground);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-color: var(--sea);
+  background-image: linear-gradient(180deg, var(--sky) 0%, var(--horizon) 40%, var(--sea) 40.4%, var(--sea-deep) 100%);
   background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
@@ -60,16 +60,21 @@ p { text-wrap: pretty; margin: 0 0 var(--s4); }
 
 .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-/* Scene canvas sits behind everything; poster replaces it without WebGL */
-#scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; pointer-events: none; }
+/* The sea and the yacht sit behind everything. Empty space lets you grab the boat. */
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: none; touch-action: pan-y; cursor: grab; }
+#scene.grabbing { cursor: grabbing; }
 .has-3d #scene { display: block; }
-.has-3d .hero-poster { visibility: hidden; }
+.has-3d main { pointer-events: none; }
+.has-3d main .card, .has-3d main .hero-copy { pointer-events: auto; }
+
 
 /* Header */
 .site-header {
   position: fixed; inset: 0 0 auto; z-index: 20; height: var(--header-h);
   padding-top: env(safe-area-inset-top);
-  background: rgba(246, 246, 243, 0.86);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
   border-bottom: 1px solid transparent;
   transition: border-color var(--t-mid) var(--ease);
 }
@@ -82,10 +87,10 @@ p { text-wrap: pretty; margin: 0 0 var(--s4); }
 .nav-list .nav-cta { color: var(--brass-deep); font-weight: 500; }
 
 /* Draught marks: the signature, a brass ruler that fills as you scroll */
-.draught { position: fixed; left: max(12px, calc((100vw - var(--wrap)) / 2 - 44px)); top: 50%; transform: translateY(-50%); z-index: 5; height: 52vh; width: 28px; display: none; }
+.draught { position: fixed; left: max(12px, calc((100vw - var(--wrap)) / 2 - 48px)); top: 50%; transform: translateY(-50%); z-index: 5; height: 52vh; width: 34px; display: none; padding: 12px 0 12px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-sizing: content-box; }
 .has-3d .draught { display: block; }
-.draught::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--hairline); }
-.draught-fill { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--brass); transform-origin: top; transform: scaleY(0); }
+.draught::before { content: ""; position: absolute; left: 8px; top: 12px; bottom: 12px; width: 1px; background: var(--hairline); }
+.draught-fill { position: absolute; left: 8px; top: 12px; width: 1px; height: calc(100% - 24px); background: var(--brass); transform-origin: top; transform: scaleY(0); }
 .draught-marks { list-style: none; margin: 0; padding: 0; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
 .draught-marks li { font-family: var(--font-display); font-size: 0.8125rem; color: var(--ink-3); padding-left: 8px; line-height: 1; position: relative; font-variant-numeric: tabular-nums; transition: color var(--t-mid) var(--ease); }
 .draught-marks li::before { content: ""; position: absolute; left: 0; top: 50%; width: 5px; height: 1px; background: currentColor; }
@@ -94,11 +99,38 @@ p { text-wrap: pretty; margin: 0 0 var(--s4); }
 /* Callout that points at the focused part */
 .callout { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity var(--t-mid) var(--ease); display: none; }
 .has-3d .callout { display: block; }
-.callout-dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--brass-deep); background: var(--ground); }
-.callout-line { position: absolute; left: 4px; top: 0; height: 1px; width: 56px; background: var(--brass-deep); }
-.callout-text { position: absolute; left: 66px; top: -0.8em; font-family: var(--font-display); font-style: italic; font-size: 1.125rem; color: var(--brass-deep); white-space: nowrap; }
+.callout-dot { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; background: var(--brass); box-shadow: 0 1px 4px rgba(5, 34, 49, 0.4); }
+.callout-line { position: absolute; left: 5px; top: 0; height: 1px; width: 52px; background: #fff; box-shadow: 0 0 3px rgba(5, 34, 49, 0.35); }
+.callout-text { position: absolute; left: 60px; top: -1.05em; padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.88); font-family: var(--font-display); font-style: italic; font-size: 1.0625rem; color: var(--brass-deep); white-space: nowrap; box-shadow: 0 4px 14px -6px rgba(5, 34, 49, 0.35); }
 .callout.flip .callout-line { left: auto; right: 4px; }
-.callout.flip .callout-text { left: auto; right: 66px; }
+.callout.flip .callout-text { left: auto; right: 60px; }
+
+/* Tappable markers on the whole boat */
+.hotspots { position: fixed; inset: 0; z-index: 4; pointer-events: none; display: none; }
+.has-3d .hotspots { display: block; }
+.hotspot {
+  position: absolute; left: 0; top: 0; margin: -22px 0 0 -22px; height: 44px; min-width: 44px;
+  display: flex; align-items: center; gap: var(--s2); padding: 0; border: 0; background: none;
+  cursor: pointer; pointer-events: auto; font: 500 0.875rem/1 var(--font-body); color: var(--ink);
+  transition: opacity var(--t-mid) var(--ease);
+}
+.hotspot[hidden] { display: none; }
+.hotspot-dot { width: 44px; height: 44px; flex: none; border-radius: 50%; position: relative; }
+.hotspot-dot::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--brass); border: 2px solid #fff; box-shadow: 0 1px 6px rgba(5, 34, 49, 0.45); }
+.hotspot-dot::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.85); animation: pulse 2.4s var(--ease) infinite; }
+.hotspot-label { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); white-space: nowrap; opacity: 0; transform: translateX(-6px); transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); box-shadow: 0 4px 14px -6px rgba(5, 34, 49, 0.35); }
+.hotspot:hover .hotspot-label, .hotspot:focus-visible .hotspot-label { opacity: 1; transform: none; }
+@keyframes pulse { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+
+/* Hint under the hero copy, fades after the first drag */
+.drag-hint { display: none; }
+.has-3d .drag-hint {
+  display: inline-flex; align-self: end; justify-self: end; align-items: center; gap: var(--s2);
+  margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-size: 0.875rem; color: var(--ink-2); transition: opacity 600ms var(--ease);
+}
+.drag-hint.gone { opacity: 0; }
 
 /* Chapters */
 main { position: relative; z-index: 2; }
@@ -116,8 +148,7 @@ main { position: relative; z-index: 2; }
 .season-line span { padding-left: 14px; position: relative; }
 .season-line span::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 7px; height: 1px; background: var(--brass); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s5); }
-.hero-poster { margin: 0; }
-.hero-poster img { width: 100%; height: auto; max-height: 78svh; object-fit: contain; }
+.hero-copy { padding: var(--s6); border-radius: var(--r-panel); background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); border: 1px solid rgba(255, 255, 255, 0.7); box-shadow: var(--shadow-card); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
@@ -141,8 +172,10 @@ main { position: relative; z-index: 2; }
 .side-left .card { grid-column: 1 / span 5; }
 .side-right .card { grid-column: 8 / span 5; }
 .card {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--hairline); border-radius: var(--r-panel);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, 0.7); border-radius: var(--r-panel);
   padding: var(--s6); box-shadow: var(--shadow-card);
 }
 .has-3d .card { position: sticky; top: calc(var(--header-h) + 14svh); }
@@ -155,21 +188,8 @@ main { position: relative; z-index: 2; }
 .coasts .icon { color: var(--brass-deep); }
 .coasts strong { color: var(--ink); font-weight: 500; margin-right: var(--s2); }
 
-/* Line-drawing details stand in for the 3D scene when it can't run */
-.detail { display: none; }
+/* Without WebGL the chapters stack over a still sky-and-sea backdrop */
 .no-3d .card { align-self: center; }
-.no-3d .detail {
-  display: block; align-self: center; aspect-ratio: 4 / 3; grid-row: 1;
-  background: var(--raised) url("assets/img/scene-poster.svg") no-repeat;
-  border: 1px solid var(--hairline); border-radius: var(--r-panel);
-}
-.no-3d .side-left .detail { grid-column: 7 / span 6; }
-.no-3d .side-right .detail { grid-column: 1 / span 6; }
-.no-3d .detail-hull { background-size: 150% auto; background-position: 50% 92%; }
-.no-3d .detail-deck { background-size: 200% auto; background-position: 22% 74%; }
-.no-3d .detail-cabin { background-size: 250% auto; background-position: 52% 72%; }
-.no-3d .detail-rig { background-size: 115% auto; background-position: 50% 22%; }
-.no-3d .detail-whole { background-size: auto 92%; background-position: 50% 50%; }
 
 /* Plan form */
 .plan { min-height: auto; padding-bottom: var(--s9); }
@@ -216,7 +236,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* Tablet and phone */
 @media (max-width: 1023px) {
-  .no-3d .side-left .detail, .no-3d .side-right .detail { grid-column: 1 / span 12; grid-row: auto; order: -1; aspect-ratio: 16 / 10; }
   .side-left .card, .side-right .card, .side-left .card-form { grid-column: 1 / span 12; max-width: 620px; }
   .side-right .card { justify-self: end; }
   .draught { display: none !important; }
@@ -227,10 +246,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
   .nav-list li:not(:last-child) { display: none; }
   .hero { align-items: flex-end; padding-bottom: var(--s7); }
   .hero-grid { grid-template-columns: 1fr; gap: var(--s5); }
-  .hero-poster { order: -1; }
-  .has-3d .hero-poster { min-height: 34svh; }
-  .has-3d .hero-poster img { display: none; }
-  .hero-poster img { max-height: 40svh; }
+  .hero-copy { padding: var(--s5); }
+  .has-3d .drag-hint { order: -1; justify-self: start; }
+  .hotspot-label { display: none; }
   .lead { font-size: 1.0625rem; }
   .card { padding: var(--s5); }
   .has-3d .chapter:not(.hero) { min-height: 130svh; padding: 50svh 0 12svh; }

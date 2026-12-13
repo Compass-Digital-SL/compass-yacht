@@ -1,16 +1,17 @@
-# Keelwright (compass-yacht)
+# Halyard House (compass-yacht)
 
 A Compass Digital portfolio concept: a landing page for a fictional sailing yacht charter on
-Sri Lanka's south and east coasts. Keelwright is not a real business; nothing on the page can be
+Sri Lanka's south and east coasts. Halyard House is not a real business; nothing on the page can be
 booked or paid.
 
 Live: https://compass-yacht.vercel.app
 
 ## What it is
 
-Static HTML, CSS and JS with no build step. A procedural three.js yacht comes apart into hull,
-deck, cabin and rig as you scroll, then reassembles beside the charter form. Without WebGL or under
-reduced motion it falls back to a line drawing and plain sections.
+Static HTML, CSS and JS with no build step. A realistic three.js yacht rides a moving, reflective
+sea under a physically based sky. Drag to turn it; scroll and it comes apart into hull, deck, cabin
+and rig, then reassembles beside the charter form. Without WebGL the chapters stack over a still
+sky-and-sea backdrop.
 
 ## Run locally
 
