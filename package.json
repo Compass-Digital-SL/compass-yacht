@@ -1,0 +1,11 @@
+{
+  "name": "compass-yacht",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Keelwright, a Compass Digital concept landing page for a sailing yacht charter",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "UNLICENSED"
+}

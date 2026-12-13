@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const html = readFileSync(join(root, 'index.html'), 'utf8');
+const js = readFileSync(join(root, 'script.js'), 'utf8');
+const css = readFileSync(join(root, 'style.css'), 'utf8');
+
+test('one h1', () => {
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
+});
+
+test('title and description lengths', () => {
+  const title = html.match(/<title>([^<]+)<\/title>/)[1];
+  assert.ok(title.length >= 30 && title.length <= 60, `title is ${title.length}`);
+  const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
+  assert.ok(desc.length >= 120 && desc.length <= 160, `description is ${desc.length}`);
+  assert.match(desc, /concept/i);
+});
+
+test('canonical matches og:url', () => {
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
+  const og = html.match(/<meta property="og:url" content="([^"]+)"/)[1];
+  assert.equal(canonical, og);
+});
+
+test('every img has alt, width and height', () => {
+  for (const tag of html.match(/<img\b[^>]*>/g) || []) {
+    assert.match(tag, /\salt="/, tag);
+    assert.match(tag, /\swidth="\d+"/, tag);
+    assert.match(tag, /\sheight="\d+"/, tag);
+  }
+});
+
+test('local asset paths exist', () => {
+  const refs = [...html.matchAll(/(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g), ...css.matchAll(/url\("?([^")]+)"?\)/g)]
+    .map((m) => m[1]).filter((p) => !p.startsWith('http') && !p.startsWith('mailto'));
+  const importmap = html.match(/"three":"\.\/([^"]+)"/)[1];
+  for (const p of [...refs, importmap]) assert.ok(existsSync(join(root, p)), `missing ${p}`);
+});
+
+test('no placeholder text or invented contacts', () => {
+  const text = html + js;
+  assert.doesNotMatch(text, /TODO|lorem|\[X\]/i);
+  const visible = html.replace(/<svg[\s\S]*?<\/svg>/g, '');
+  assert.doesNotMatch(visible, /\+?\d[\d\s-]{8,}\d/, 'phone-like digits in HTML');
+  const outsideConfig = js.replace(/const CONFIG = \{[\s\S]*?\};/, '');
+  assert.doesNotMatch(html + outsideConfig, /[\w.-]+@[\w-]+\.[a-z]{2,}/i, 'email address found');
+  assert.doesNotMatch(html, /★|rating|testimonial|reviews?\b/i);
+});
+
+test('CONFIG values are empty strings', () => {
+  const block = js.match(/const CONFIG = \{([\s\S]*?)\};/)[1];
+  const values = [...block.matchAll(/(\w+):\s*'([^']*)'/g)];
+  assert.ok(values.length >= 5);
+  for (const [, key, value] of values) assert.equal(value, '', `${key} should be empty`);
+});
+
+test('JSON-LD parses and says concept', () => {
+  const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  const data = JSON.parse(raw);
+  assert.match(JSON.stringify(data), /fictional/);
+});
+
+test('sample data is labelled', () => {
+  assert.ok((html.match(/data-sample/g) || []).length >= 3);
+  assert.match(html, /illustrative/);
+});

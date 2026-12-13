@@ -1,0 +1,27 @@
+# Project handover: Keelwright (compass-yacht)
+
+Concept landing page for the Compass Digital showcase. Built 2026-12-13.
+
+## Replace before a real launch
+
+- Brand name "Keelwright" is a proposal awaiting sign-off: `index.html` (title, meta, JSON-LD,
+  header, footer), `script.js` (message text), `DESIGN.md`, `assets/og.jpg`.
+- Contacts: `script.js` lines 6-12, the `CONFIG` object (`whatsapp`, `email`, `phone`, `address`,
+  `instagram`). All empty; the footer shows "To be added" and the form opens WhatsApp or email with
+  no recipient.
+- Sample data marked `data-sample` in `index.html`: the hull, deck and cabin spec lines (13 m sloop,
+  up to eight guests, two double cabins) and the three charter formats in the form. Replace with the
+  real boat's figures and the real offer.
+- Season line ("south coast about November to April, east coast about May to September") is general
+  monsoon guidance; confirm with the operator's own season.
+- Real photographs of the actual boat, crew and anchorages: none are used yet (the page is 3D-led).
+  Add licensed photos and credit them in `CREDITS.md`.
+- Logo: `assets/favicon.svg` is a placeholder sail mark.
+- If a real model of the boat exists (glTF under 2 MB), it can replace the procedural yacht in
+  `script.js` `buildYacht()`; keep the four part groups (hull, deck, cabin, rig) for the story.
+
+## Notes
+
+- Canonical and Open Graph URLs point to https://compass-yacht.vercel.app/.
+- `npm test` checks structure, SEO tags, asset paths, empty CONFIG and the absence of invented
+  contacts. CI runs it on Node 20 and 22.
