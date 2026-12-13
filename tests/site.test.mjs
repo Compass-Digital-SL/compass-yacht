@@ -73,3 +73,10 @@ test('sample data is labelled', () => {
   assert.ok((html.match(/data-sample/g) || []).length >= 3);
   assert.match(html, /illustrative/);
 });
+
+test('3D starts only after every constant it uses is declared', () => {
+  const start = js.indexOf("createScene(document.getElementById('scene'))");
+  for (const name of ['const WATER_Y', 'const SUN_DIR', 'const KEYS']) {
+    assert.ok(js.indexOf(name) > -1 && js.indexOf(name) < start, `${name} must come before the start block`);
+  }
+});

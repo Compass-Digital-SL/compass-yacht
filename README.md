@@ -8,10 +8,10 @@ Live: https://compass-yacht.vercel.app
 
 ## What it is
 
-Static HTML, CSS and JS with no build step. A realistic three.js yacht rides a moving, reflective
-sea under a physically based sky. Drag to turn it; scroll and it comes apart into hull, deck, cabin
-and rig, then reassembles beside the charter form. Without WebGL the chapters stack over a still
-sky-and-sea backdrop.
+Static HTML, CSS and JS with no build step. One day aboard a realistic three.js yacht, told as a
+full-screen 3D scroll story: sunrise at sea, the hull under way, standing on deck, the view from the
+masthead, then dusk at anchor with the lamps on. Drag to look around. Without WebGL the same day
+plays as six cross-fading skies behind the words.
 
 ## Run locally
 

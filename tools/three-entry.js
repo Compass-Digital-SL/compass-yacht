@@ -6,7 +6,8 @@ export {
   SphereGeometry, TorusGeometry, BoxGeometry, ExtrudeGeometry, TubeGeometry, Shape, Vector2, Vector3,
   CatmullRomCurve3, HemisphereLight, DirectionalLight, PMREMGenerator, Color, MathUtils,
   ACESFilmicToneMapping, SRGBColorSpace, PCFSoftShadowMap, DoubleSide, FrontSide, BackSide,
-  CanvasTexture, TextureLoader, RepeatWrapping
+  CanvasTexture, TextureLoader, RepeatWrapping, MeshBasicMaterial, Points, PointsMaterial,
+  Sprite, SpriteMaterial, PointLight, AdditiveBlending, Object3D
 } from 'three';
 export { Water } from 'three/examples/jsm/objects/Water.js';
 export { Sky } from 'three/examples/jsm/objects/Sky.js';

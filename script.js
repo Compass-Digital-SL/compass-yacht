@@ -1,4 +1,4 @@
-// Halyard House concept page. A realistic yacht on open water that comes apart as you scroll.
+// Halyard House concept page. One day aboard a yacht, told in 3D as you scroll, sunrise to dusk.
 import * as THREE from 'three';
 import { Water, Sky } from 'three';
 
@@ -14,14 +14,6 @@ const root = document.documentElement;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smallScreen = () => innerWidth < 768;
 
-fillContacts();
-setupForm();
-setupHeader();
-
-let scene3d = null;
-try { scene3d = createScene(document.getElementById('scene')); } catch (err) { scene3d = null; }
-root.classList.add(scene3d ? 'has-3d' : 'no-3d');
-if (scene3d) setupStory(scene3d);
 
 /* ---------- contacts and form ---------- */
 
@@ -90,14 +82,6 @@ function setupForm() {
   }
 }
 
-function setupHeader() {
-  const header = document.querySelector('.site-header');
-  const onScroll = () => header.classList.toggle('scrolled', scrollY > 8);
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-}
-
-
 /* ---------- the scene: sky, sea and sun ---------- */
 
 const WATER_Y = -0.94; // the yacht's waterline in world space
@@ -132,10 +116,6 @@ function createScene(canvas) {
   // the environment light comes from that same sky, so reflections match it
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.add(sky);
-  su.showSunDisc.value = 0;
-  scene.environment = pmrem.fromScene(envScene).texture;
-  su.showSunDisc.value = 1;
   scene.add(sky);
 
   // reflective, moving sea
@@ -156,7 +136,8 @@ function createScene(canvas) {
   water.material.uniforms.size.value = 4.2;
   scene.add(water);
 
-  scene.add(new THREE.HemisphereLight(0xcfe4f2, 0x0b3446, 0.35));
+  const hemi = new THREE.HemisphereLight(0xcfe4f2, 0x0b3446, 0.35);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1dc, 3.4);
   sun.position.copy(SUN_DIR).multiplyScalar(40);
   sun.castShadow = true;
@@ -169,7 +150,7 @@ function createScene(canvas) {
   const yacht = buildYacht(renderer.capabilities.getMaxAnisotropy());
   scene.add(yacht.group);
 
-  return { renderer, scene, camera, yacht, water, sky };
+  return { renderer, scene, camera, yacht, water, sky, sun, hemi, pmrem, envScene };
 }
 
 /* ---------- surface textures, drawn once at load ---------- */
@@ -516,47 +497,237 @@ function sailGeometry(a, b, c, camber, side) {
 
 /* ---------- scroll story ---------- */
 
-// One camera and explode state per chapter: hero, hull, deck, cabin, rig, plan.
-const FRAMES = [
-  { ex: 0, focus: -1, yaw: -0.62, pitch: 0.05, dist: 24, ty: 3.0, shift: 0.22 },
-  { ex: 1, focus: 0, yaw: -1.05, pitch: 0.16, dist: 13.5, ty: -0.45, shift: 0.24 },
-  { ex: 1, focus: 1, yaw: 0.7, pitch: 0.62, dist: 15, ty: 0.7, shift: -0.24 },
-  { ex: 1, focus: 2, yaw: -0.4, pitch: 0.42, dist: 10.5, ty: 2.15, shift: 0.22 },
-  { ex: 1, focus: 3, yaw: 0.85, pitch: 0.1, dist: 27, ty: 7.0, shift: -0.22 },
-  { ex: 0, focus: -1, yaw: -2.55, pitch: 0.06, dist: 24, ty: 3.0, shift: 0.24 },
-];
-const EXPLODE = [0, 1.15, 2.35, 3.6];
-const CALLOUTS = [
-  { text: 'Hull and keel', at: [1.4, -0.1, 0.95] },
-  { text: 'Teak deck and wheel', at: [-2.25, 0.78, 0] },
-  { text: 'Coach roof', at: [0.5, 0.5, 0.55] },
-  { text: 'Mast, boom and sails', at: [0.55, 5.2, 0] },
+// The story: one day aboard, told by a camera that flies from sunrise out at sea, skims the hull,
+// stands on deck, climbs the mast and settles at dusk at anchor. Each key is one chapter.
+// pos and look are world positions; orbit 1 = drag circles the boat, 0 = drag looks around from on board.
+const KEYS = [
+  { pos: [-27, 0.9, 31], look: [1.5, 1.9, 0], fov: 30, orbit: 1, shift: 0.2, sunT: 128, sunE: 3, exp: 0.62, turb: 8, ray: 2.6, cloud: 0.4,
+    via: { pos: [-6, 0.1, 17], look: [1, 0.6, 0] } },
+  { pos: [6.6, -0.48, 5.4], look: [0.4, -0.3, 0], fov: 36, orbit: 1, shift: 0.2, sunT: 118, sunE: 16, exp: 0.56, turb: 5.5, ray: 1.8, cloud: 0.34,
+    via: { pos: [0.6, 2.1, 2.7], look: [2.2, 0.1, 0] } }, // climb over the rail, not through it
+  { pos: [-3.0, 1.2, 0.3], look: [3.4, 0.4, -0.2], fov: 52, orbit: 0, shift: -0.14, sunT: 95, sunE: 62, exp: 0.5, turb: 4, ray: 1.2, cloud: 0.3 },
+  { pos: [0.4, 9.4, 2.6], look: [0.2, -0.7, -0.5], fov: 50, orbit: 0, shift: 0.14, sunT: 72, sunE: 30, exp: 0.54, turb: 4.5, ray: 1.4, cloud: 0.32 },
+  { pos: [-9, 0.25, -11], look: [0.3, 1.5, 0], fov: 34, orbit: 1, shift: -0.2, sunT: 48, sunE: -2.5, exp: 1.05, turb: 9, ray: 3, cloud: 0.36 },
+  { pos: [-15, 6, -22], look: [1.5, 0.6, 3.5], fov: 34, orbit: 1, shift: -0.22, sunT: 44, sunE: -5.5, exp: 1.45, turb: 10, ray: 3.2, cloud: 0.3 },
 ];
 
+function sunVector(thetaDeg, elevDeg, out = new THREE.Vector3()) {
+  return out.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elevDeg), THREE.MathUtils.degToRad(thetaDeg));
+}
+
+// the camera path, also used by the build checks. A key's via point bends the flight to the next key.
+function cameraPath() {
+  const pos = [], look = [], at = [];
+  KEYS.forEach((key) => {
+    at.push(pos.length);
+    pos.push(new THREE.Vector3(...key.pos)); look.push(new THREE.Vector3(...key.look));
+    if (key.via) { pos.push(new THREE.Vector3(...key.via.pos)); look.push(new THREE.Vector3(...key.via.look)); }
+  });
+  const posCurve = new THREE.CatmullRomCurve3(pos, false, 'centripetal');
+  const lookCurve = new THREE.CatmullRomCurve3(look, false, 'centripetal');
+  const n = pos.length - 1;
+  const param = (v) => {
+    const i = Math.min(KEYS.length - 2, Math.max(0, Math.floor(v)));
+    const f = Math.min(1, Math.max(0, v - i));
+    return (at[i] + f * (at[i + 1] - at[i])) / n;
+  };
+  return { pos: { getPoint: (v, out) => posCurve.getPoint(param(v), out) }, look: { getPoint: (v, out) => lookCurve.getPoint(param(v), out) } };
+}
+
+function keyAt(v) {
+  const i = Math.min(KEYS.length - 2, Math.max(0, Math.floor(v)));
+  const f = Math.min(1, Math.max(0, v - i)), a = KEYS[i], b = KEYS[i + 1];
+  const out = {};
+  for (const k of ['fov', 'orbit', 'shift', 'sunT', 'sunE', 'exp', 'turb', 'ray', 'cloud']) out[k] = a[k] + (b[k] - a[k]) * f;
+  return out;
+}
+
+function foamTexture(aniso) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 1400; i++) {
+    const x = rnd() * 512, y = rnd() * 256, len = 8 + rnd() * 60, a = 0.05 + rnd() * 0.3;
+    g.strokeStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+    g.lineWidth = 0.6 + rnd() * 2.2;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y + (rnd() - 0.5) * 6); g.stroke();
+  }
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = `rgba(255,255,255,${(0.08 + rnd() * 0.25).toFixed(3)})`;
+    g.beginPath(); g.arc(rnd() * 512, rnd() * 256, 1 + rnd() * 5, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = aniso;
+  return t;
+}
+
+function glowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)');
+  r.addColorStop(0.18, 'rgba(255,244,220,0.7)');
+  r.addColorStop(1, 'rgba(255,230,190,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// a strip on the sea: rows of [x, zInner, zOuter, alpha], with uv running along it
+function stripGeometry(rows, side) {
+  const pos = [], uv = [], col = [], idx = [];
+  rows.forEach(([x, z0, z1, a], i) => {
+    pos.push(x, 0, z0 * side, x, 0, z1 * side);
+    const u = (rows[0][0] - x) / 4;
+    uv.push(u, 0, u, 1);
+    col.push(1, 1, 1, a, 1, 1, 1, a * 0.25);
+    if (i) {
+      const k = (i - 1) * 2;
+      if (side > 0) idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+      else idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(idx);
+  return g;
+}
+
+// the hull's half-beam at the waterline, read from its own geometry
+function waterlineBeam(yacht) {
+  const hull = yacht.parts[0].group.children[0];
+  const p = hull.geometry.attributes.position;
+  const wl = WATER_Y - yacht.group.position.y;
+  const bins = new Map();
+  for (let i = 0; i < p.count; i++) {
+    if (Math.abs(p.getY(i) - wl) > 0.05) continue;
+    const key = Math.round(p.getX(i) * 4) / 4;
+    bins.set(key, Math.max(bins.get(key) || 0, Math.abs(p.getZ(i))));
+  }
+  return (x) => bins.get(Math.round(x * 4) / 4) || 0.05;
+}
+
+function addSeaLife(ctx) {
+  const { scene, yacht, renderer } = ctx;
+  const aniso = renderer.capabilities.getMaxAnisotropy();
+  const foamMap = foamTexture(aniso);
+
+  // wake behind the stern and foam peeling off the bow, both on the water
+  const wakeRows = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24, x = -3.0 - t * 24;
+    wakeRows.push([x, 0.05 + t * 0.4, 0.55 + t * 4.2, Math.pow(1 - t, 1.4)]);
+  }
+  const foamMat = new THREE.MeshBasicMaterial({ map: foamMap, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, opacity: 0.8 });
+  const foam = new THREE.Group();
+  foam.position.y = WATER_Y + 0.012;
+  for (const side of [-1, 1]) foam.add(new THREE.Mesh(stripGeometry(wakeRows, side), foamMat));
+  const beam = waterlineBeam(yacht);
+  const bowRows = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14, x = 3.15 - t * 3.6, z = beam(x) + 0.02;
+    bowRows.push([x, z, z + 0.08 + t * 0.55, Math.sin(Math.min(1, t * 3) * Math.PI / 2) * (1 - t * 0.6)]);
+  }
+  const bowMat = foamMat.clone();
+  bowMat.map = foamMap.clone();
+  bowMat.map.repeat.set(2, 1);
+  for (const side of [-1, 1]) foam.add(new THREE.Mesh(stripGeometry(bowRows, side), bowMat));
+  scene.add(foam);
+
+  // stars that come out at dusk, on a dome far away
+  const starCount = 1600, sp = [];
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < starCount; i++) {
+    const az = rnd() * Math.PI * 2, el = Math.asin(0.04 + rnd() * 0.96);
+    sp.push(Math.cos(el) * Math.sin(az) * 4000, Math.sin(el) * 4000, Math.cos(el) * Math.cos(az) * 4000);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xf4f1ff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const stars = new THREE.Points(starGeo, starMat);
+  stars.visible = false;
+  scene.add(stars);
+
+  // cabin lamps, the cockpit light and the anchor light at the masthead
+  const windows = [], sails = [];
+  yacht.group.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.material.color && o.material.color.getHex() === 0x0d1620) {
+      o.material = o.material.clone();
+      o.material.emissive = new THREE.Color(0xffa94d);
+      o.material.emissiveIntensity = 0;
+      windows.push(o.material);
+    }
+    if (o.material.sheen > 0) sails.push(o);
+  });
+  const lamp = new THREE.PointLight(0xffb066, 0, 5.5, 2);
+  lamp.position.set(-1.9, 1.35, 0);
+  yacht.group.add(lamp);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xfff3dc, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glow.position.set(0.55, 7.95, 0);
+  glow.scale.setScalar(0.9);
+  yacht.group.add(glow);
+
+  return { foam, foamMat, bowMat, stars, starMat, windows, sails, lamp, glow };
+}
+
 function setupStory(ctx) {
-  const { renderer, scene, camera, yacht, water, sky } = ctx;
+  const { renderer, scene, camera, yacht, water, sky, sun, hemi, pmrem, envScene } = ctx;
   const canvas = renderer.domElement;
+  const sea = addSeaLife(ctx);
   const chapters = [...document.querySelectorAll('[data-chapter]')];
-  const callout = document.querySelector('.callout');
-  const calloutText = callout.querySelector('.callout-text');
-  const fill = document.querySelector('.draught-fill');
-  const marks = [...document.querySelectorAll('.draught-marks li')];
-  const hotspots = [...document.querySelectorAll('.hotspot')];
+  const caps = chapters.map((el) => el.querySelector('.cap'));
+  const railLinks = [...document.querySelectorAll('[data-rail]')];
   const hint = document.querySelector('.drag-hint');
-  const target = new THREE.Vector3();
-  const tmp = new THREE.Vector3();
+  const cue = document.querySelector('.scroll-cue');
+  const path = cameraPath();
+  const su = sky.material.uniforms, wu = water.material.uniforms;
+  const camPos = new THREE.Vector3(), look = new THREE.Vector3(), v = new THREE.Vector3(), sunDir = new THREE.Vector3();
+  const warm = new THREE.Color(0xff9a52), noon = new THREE.Color(0xfff1dc), hemiDay = new THREE.Color(0xcfe4f2), hemiNight = new THREE.Color(0x3d5482);
+  const waterDay = new THREE.Color(0x08364a), waterNight = new THREE.Color(0x041a28);
   let anchors = [];
   let p = 0, pTarget = 0, intro = reduceMotion ? 1 : 0, clock = 0;
-  let pointer = 0, pointerTarget = 0;
+  let px = 0, py = 0, pxT = 0, pyT = 0;
   let dragYaw = 0, dragPitch = 0, velYaw = 0, dragging = false, lastDrag = -10, dragChapter = -1;
-  let lastCallout = -1;
+  let lastRail = -1;
+
+  // one environment light per chapter, made from that chapter's own sky, built a few at a time
+  const envs = new Array(KEYS.length).fill(null);
+  function setSky(k) {
+    sunVector(k.sunT, k.sunE, sunDir);
+    su.sunPosition.value.copy(sunDir);
+    su.turbidity.value = k.turb;
+    su.rayleigh.value = k.ray;
+    su.cloudCoverage.value = k.cloud;
+  }
+  function buildEnv(i) {
+    setSky(KEYS[i]);
+    su.showSunDisc.value = 0;
+    envScene.add(sky);
+    envs[i] = pmrem.fromScene(envScene).texture;
+    scene.add(sky);
+    su.showSunDisc.value = 1;
+  }
+  buildEnv(0);
+  scene.environment = envs[0];
+  let envQueue = [1, 4, 2, 3, 5];
+  const buildNextEnv = () => { if (envQueue.length) buildEnv(envQueue.shift()); };
 
   function measure() {
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     anchors = chapters.map((el, i) => {
       if (i === 0) return 0;
-      if (i === chapters.length - 1) return Math.min(el.offsetTop - innerHeight * 0.12, maxScroll);
-      return el.offsetTop + el.offsetHeight / 2 - innerHeight / 2;
+      if (i === chapters.length - 1) return Math.min(el.offsetTop - innerHeight * 0.1, maxScroll);
+      return el.offsetTop + Math.max(0, el.offsetHeight - innerHeight) * 0.5;
     });
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
@@ -569,120 +740,120 @@ function setupStory(ctx) {
     for (let i = 0; i < anchors.length - 1; i++) {
       if (y <= anchors[i + 1]) {
         const f = (y - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i]);
-        return i + smooth(0.15, 0.85, f);
+        return i + smooth(0.1, 0.9, f);
       }
     }
     return anchors.length - 1;
   }
 
-  function frameAt(v) {
-    const i = Math.min(FRAMES.length - 2, Math.floor(v));
-    const f = v - i, a = FRAMES[i], b = FRAMES[i + 1];
-    const mix = (k) => a[k] + (b[k] - a[k]) * f;
-    const weights = [0, 1, 2, 3].map((n) => {
-      const wa = a.focus === -1 || a.focus === n ? 1 : 0;
-      const wb = b.focus === -1 || b.focus === n ? 1 : 0;
-      return wa + (wb - wa) * f;
-    });
-    return { ex: mix('ex'), yaw: mix('yaw'), pitch: mix('pitch'), dist: mix('dist'), ty: mix('ty'), shift: mix('shift'), weights };
-  }
-
-  function project(part, at) {
-    tmp.set(...at);
-    yacht.parts[part].group.localToWorld(tmp);
-    tmp.project(camera);
-    return [(tmp.x * 0.5 + 0.5) * innerWidth, (-tmp.y * 0.5 + 0.5) * innerHeight, tmp.z < 1];
-  }
-
   function render(dt) {
     clock += dt;
-    const k = 1 - Math.exp(-dt * 5.5);
+    const k = 1 - Math.exp(-dt * 4.2);
     p += (pTarget - p) * k;
-    pointer += (pointerTarget - pointer) * k;
     if (Math.abs(pTarget - p) < 0.0004) p = pTarget;
-    const s = frameAt(p);
+    px += (pxT - px) * k; py += (pyT - py) * k;
     const mobile = smallScreen();
+    const portrait = innerWidth < innerHeight;
     const nearest = Math.round(p);
+    const s = keyAt(p);
 
-    // a drag holds until the reader moves on to another chapter or leaves it alone for a while
     if (!dragging) {
-      yawFree(dt);
+      if (Math.abs(velYaw) > 0.00005) { dragYaw += velYaw; velYaw *= Math.exp(-dt * 4); } else velYaw = 0;
       if (nearest !== dragChapter || clock - lastDrag > 6) {
-        const r = 1 - Math.exp(-dt * 1.4);
-        dragYaw -= dragYaw * r;
-        dragPitch -= dragPitch * r;
+        const r = 1 - Math.exp(-dt * 1.2);
+        dragYaw -= dragYaw * r; dragPitch -= dragPitch * r;
       }
     }
 
-    // the boat rides the swell
+    // time of day
+    setSky(s);
+    const E = s.sunE;
+    const night = smooth(1, -5, E);
+    const dayLight = smooth(-1, 10, E);
+    sun.position.copy(sunDir).multiplyScalar(40);
+    sun.intensity = 3.4 * dayLight;
+    sun.color.copy(warm).lerp(noon, smooth(2, 32, E));
+    sun.castShadow = dayLight > 0.05;
+    hemi.color.copy(hemiDay).lerp(hemiNight, night);
+    hemi.intensity = 0.35 - 0.1 * night;
+    renderer.toneMappingExposure = s.exp;
+    wu.sunDirection.value.copy(sunDir);
+    wu.sunColor.value.copy(sun.color).multiplyScalar(dayLight);
+    wu.waterColor.value.copy(waterDay).lerp(waterNight, night);
+    const envI = Math.min(KEYS.length - 1, nearest);
+    if (envs[envI] && scene.environment !== envs[envI]) scene.environment = envs[envI];
+
+    // sailing by day, at anchor by dusk: sails come down, wake fades, lamps come on
+    const sailing = 1 - smooth(3.15, 3.8, p);
+    sea.sails.forEach((m) => {
+      const o = sailing;
+      m.visible = o > 0.01;
+      m.material.transparent = o < 0.999;
+      m.material.opacity = o;
+      m.material.depthWrite = o > 0.6;
+    });
+    sea.foamMat.opacity = 0.8 * sailing;
+    sea.bowMat.opacity = 0.75 * sailing;
+    sea.foam.visible = sailing > 0.01;
+    if (!reduceMotion) {
+      sea.foamMat.map.offset.x -= dt * 0.22 * sailing;
+      sea.bowMat.map.offset.x -= dt * 0.35 * sailing;
+    }
+    sea.stars.visible = night > 0.02;
+    sea.starMat.opacity = night * 0.95;
+    sea.windows.forEach((m) => { m.emissiveIntensity = night * 3.2; });
+    sea.lamp.intensity = night * 5;
+    sea.glow.material.opacity = night;
+
+    // the boat rides the swell and leans a little while it sails
     const bob = reduceMotion ? 0 : 1;
     yacht.group.position.y = -0.6 + bob * (0.035 * Math.sin(clock * 0.8) + 0.015 * Math.sin(clock * 1.7 + 1));
-    yacht.group.rotation.x = bob * 0.022 * Math.sin(clock * 0.63);
+    yacht.group.rotation.x = 0.055 * sailing + bob * 0.02 * Math.sin(clock * 0.63);
     yacht.group.rotation.z = bob * 0.01 * Math.sin(clock * 0.91 + 1.2);
-    yacht.group.rotation.y = (1 - intro) * 0.5;
     if (!reduceMotion) {
-      water.material.uniforms.time.value += dt * 0.55;
-      sky.material.uniforms.time.value = clock * 1000;
+      wu.time.value += dt * (0.45 + 0.25 * sailing);
+      su.time.value = clock * 1000;
     }
 
-    yacht.parts.forEach((part, n) => {
-      part.group.position.y = EXPLODE[n] * s.ex + (1 - intro) * (n === 0 ? 0 : -0.8);
-      const op = 0.14 + 0.86 * s.weights[n];
-      if (Math.abs(op - part.opacity) > 0.001) {
-        part.opacity = op;
-        part.mats.forEach((m) => { m.opacity = op; m.transparent = op < 0.999; m.depthWrite = op > 0.5; });
-      }
-    });
-
-    const yaw = s.yaw + dragYaw + pointer * 0.045;
-    const dist = s.dist * (mobile ? 1.75 : 1) * (1 + (1 - intro) * 0.18);
-    let pitch = Math.min(1.2, Math.max(0.03, s.pitch + dragPitch));
-    // keep the camera above the sea
-    const minY = WATER_Y + 0.45;
-    if (s.ty + Math.sin(pitch) * dist < minY) pitch = Math.asin(Math.min(1, (minY - s.ty) / dist));
-    target.set(0, s.ty, 0);
-    camera.position.set(
-      Math.sin(yaw) * Math.cos(pitch) * dist,
-      s.ty + Math.sin(pitch) * dist,
-      Math.cos(yaw) * Math.cos(pitch) * dist,
-    );
-    camera.lookAt(target);
+    // camera on its path
+    path.pos.getPoint(p, camPos);
+    path.look.getPoint(p, look);
+    const grow = (portrait ? 1.45 : 1) * (1 + (1 - intro) * 0.35);
+    v.subVectors(camPos, look).multiplyScalar(1 + (grow - 1) * s.orbit);
+    const yaw = dragYaw + px * 0.05, pitch = dragPitch + py * 0.025;
+    // orbit views turn around the boat; on-board views turn the head
+    const orbitPos = v.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw);
+    const orbitLen = orbitPos.length();
+    orbitPos.y = Math.min(orbitLen * 0.95, orbitPos.y + pitch * orbitLen);
+    orbitPos.setLength(orbitLen).add(look);
+    const headDir = v.clone().negate().applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw);
+    headDir.y += pitch * headDir.length();
+    const headLook = camPos.clone().add(headDir);
+    camera.position.copy(camPos).lerp(orbitPos, s.orbit);
+    camera.position.y = Math.max(WATER_Y + 0.22, camera.position.y);
+    camera.lookAt(headLook.lerp(look, s.orbit));
+    camera.fov = s.fov + (portrait ? 14 * (1 - s.orbit) + 6 * s.orbit : 0);
+    camera.updateProjectionMatrix();
     const w = innerWidth, h = innerHeight;
-    camera.setViewOffset(w, h, mobile ? 0 : -s.shift * w, mobile ? h * 0.25 : 0, w, h);
+    camera.setViewOffset(w, h, mobile ? 0 : -s.shift * w, mobile ? h * 0.16 : 0, w, h);
     renderer.render(scene, camera);
 
-    fill.style.transform = `scaleY(${(p / (FRAMES.length - 1)).toFixed(4)})`;
-    marks.forEach((m, i) => m.classList.toggle('on', i <= nearest));
-
-    // label on the part this chapter is about
-    const ci = nearest - 1;
-    const strength = ci >= 0 && ci < CALLOUTS.length ? Math.max(0, 1 - Math.abs(p - nearest) * 4) : 0;
-    if (strength > 0) {
-      if (ci !== lastCallout) { calloutText.textContent = CALLOUTS[ci].text; lastCallout = ci; }
-      const [x, y] = project(ci, CALLOUTS[ci].at);
-      callout.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      callout.classList.toggle('flip', x > w * 0.72);
-    }
-    callout.style.opacity = strength.toFixed(3);
-
-    // tappable part markers on the whole boat (opening and closing views)
-    const whole = Math.max(0, 1 - Math.min(Math.abs(p), Math.abs(p - (FRAMES.length - 1))) * 4) * intro;
-    hotspots.forEach((el, n) => {
-      const [x, y, front] = project(n, CALLOUTS[n].at);
-      const on = whole > 0.05 && front;
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      el.style.opacity = on ? whole.toFixed(3) : '0';
-      if (on !== !el.hidden) el.hidden = !on;
+    // captions fade with the chapter they belong to
+    caps.forEach((cap, i) => {
+      if (!cap || i === chapters.length - 1) return;
+      const o = 1 - smooth(0.16, 0.4, Math.abs(p - i));
+      cap.style.opacity = o.toFixed(3);
+      cap.style.transform = `translate3d(0, ${((p - i) * -40).toFixed(1)}px, 0)`;
+      cap.style.visibility = o < 0.01 ? 'hidden' : 'visible';
     });
+    if (nearest !== lastRail) {
+      railLinks.forEach((a, i) => a.toggleAttribute('aria-current', i === nearest));
+      lastRail = nearest;
+    }
+    if (cue) cue.style.opacity = (1 - Math.min(1, p * 4)).toFixed(3);
   }
 
-  function yawFree(dt) {
-    if (Math.abs(velYaw) < 0.00005) { velYaw = 0; return; }
-    dragYaw += velYaw;
-    velYaw *= Math.exp(-dt * 4);
-  }
-
-  // drag to turn the boat
+  // drag to look around
   let lastX = 0, lastY = 0, startX = 0;
   canvas.addEventListener('pointerdown', (e) => {
     dragging = true; lastX = startX = e.clientX; lastY = e.clientY; velYaw = 0;
@@ -693,40 +864,39 @@ function setupStory(ctx) {
     if (!dragging) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
-    velYaw = -dx * 0.0065;
+    velYaw = -dx * 0.006;
     dragYaw += velYaw;
-    if (e.pointerType === 'mouse') dragPitch = Math.min(0.7, Math.max(-0.12, dragPitch + dy * 0.003));
+    if (e.pointerType === 'mouse') dragPitch = Math.min(0.5, Math.max(-0.25, dragPitch + dy * 0.003));
     lastDrag = clock; dragChapter = Math.round(p);
     if (hint && Math.abs(e.clientX - startX) > 24) hint.classList.add('gone');
   });
   const endDrag = () => { dragging = false; canvas.classList.remove('grabbing'); lastDrag = clock; };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
-
-  hotspots.forEach((el) => el.addEventListener('click', () => {
-    document.querySelector(el.dataset.go)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-  }));
+  if (matchMedia('(pointer: fine)').matches) {
+    addEventListener('pointermove', (e) => { pxT = (e.clientX / innerWidth) * 2 - 1; pyT = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+  }
 
   measure();
   pTarget = p = scrollToP();
+  const onScroll = () => { pTarget = reduceMotion ? Math.round(scrollToP()) : scrollToP(); if (reduceMotion) p = pTarget; };
 
-  let running = true;
+  let running = true, frames = 0;
   const tick = (time, deltaMs) => {
     if (!running) return;
     render(Math.min(0.05, (deltaMs || 16) / 1000));
+    if (++frames > 20 && frames % 12 === 0) buildNextEnv();
   };
 
-  const hasGsap = typeof window.gsap !== 'undefined';
-  if (hasGsap) {
+  if (typeof window.gsap !== 'undefined') {
     gsap.ticker.add(tick);
     if (!reduceMotion) {
-      const state = { v: 0 };
-      gsap.to(state, { v: 1, duration: 1.8, ease: 'power3.out', delay: 0.1, onUpdate: () => { intro = state.v; } });
-      gsap.from('.hero-copy > *', { y: 22, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 });
+      const st = { v: 0 };
+      gsap.to(st, { v: 1, duration: 2.4, ease: 'power3.out', delay: 0.1, onUpdate: () => { intro = st.v; } });
+      gsap.from('.cap-hero > *', { y: 28, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.1, delay: 0.3 });
     }
     if (window.ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
-      ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => { pTarget = scrollToP(); } });
       ScrollTrigger.addEventListener('refresh', measure);
     }
   } else {
@@ -735,15 +905,37 @@ function setupStory(ctx) {
     const loop = (now) => { tick(now, now - last); last = now; requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
-  addEventListener('scroll', () => { pTarget = scrollToP(); }, { passive: true });
-  addEventListener('resize', () => { measure(); pTarget = scrollToP(); });
-  if (matchMedia('(pointer: fine)').matches) {
-    addEventListener('pointermove', (e) => { pointerTarget = (e.clientX / innerWidth) * 2 - 1; }, { passive: true });
-  }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { measure(); onScroll(); });
   document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+}
+
+// Without WebGL the same day still turns: the sky behind the text changes with each chapter.
+function setupFlatStory() {
+  const chapters = [...document.querySelectorAll('[data-chapter]')];
+  const railLinks = [...document.querySelectorAll('[data-rail]')];
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const n = Number(e.target.dataset.chapter);
+      root.dataset.ch = String(n);
+      railLinks.forEach((a, i) => a.toggleAttribute('aria-current', i === n));
+    });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  chapters.forEach((c) => io.observe(c));
 }
 
 function smooth(e0, e1, x) {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 }
+
+/* ---------- start, after every constant above exists ---------- */
+
+fillContacts();
+setupForm();
+
+let scene3d = null;
+try { scene3d = createScene(document.getElementById('scene')); } catch (err) { console.warn('3D scene unavailable, showing the still version', err); scene3d = null; }
+root.classList.add(scene3d ? 'has-3d' : 'no-3d');
+if (scene3d) setupStory(scene3d); else setupFlatStory();
