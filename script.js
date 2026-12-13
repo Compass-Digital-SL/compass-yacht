@@ -945,6 +945,7 @@ function setupLogbook() {
     const t = Math.min(1, Math.max(0, (scrollY - top) / span));
     const side = smallScreen() ? 0.06 : 0.22;
     let front = 0;
+    const fade = 1 - smooth(0.02, 0.1, t);
     cards.forEach((card, i) => {
       const d = t * (n + 0.6) - i - 0.3; // 0 = the card is at the screen, below 0 still far ahead, above 0 flying past
       const z = d * 1000;
@@ -953,12 +954,11 @@ function setupLogbook() {
       const rot = (i % 2 ? 1 : -1) * 10 * Math.max(0, -d) + tiltX * 6;
       const op = d < -1.6 ? 0 : d < -0.9 ? (d + 1.6) / 0.7 : d < 0.35 ? 1 : Math.max(0, 1 - (d - 0.35) / 0.35);
       card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rot.toFixed(2)}deg) rotateX(${(-tiltY * 5).toFixed(2)}deg)`;
-      card.style.opacity = op.toFixed(3);
+      card.style.opacity = (i ? op * (1 - fade) : op).toFixed(3);
       card.style.zIndex = String(10 + i);
-      card.style.visibility = op < 0.01 ? 'hidden' : 'visible';
+      card.style.visibility = card.style.opacity < 0.01 ? 'hidden' : 'visible';
       if (d > -0.5) front = i;
     });
-    const fade = 1 - smooth(0.02, 0.1, t);
     intro.style.opacity = fade.toFixed(3);
     intro.style.translate = `0 ${((1 - fade) * -40).toFixed(1)}px`;
     intro.style.visibility = fade < 0.01 ? 'hidden' : 'visible';
