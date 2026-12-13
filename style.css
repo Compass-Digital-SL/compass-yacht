@@ -157,6 +157,7 @@ main { position: relative; z-index: 2; }
 
 /* Line-drawing details stand in for the 3D scene when it can't run */
 .detail { display: none; }
+.no-3d .card { align-self: center; }
 .no-3d .detail {
   display: block; align-self: center; aspect-ratio: 4 / 3; grid-row: 1;
   background: var(--raised) url("assets/img/scene-poster.svg") no-repeat;
@@ -165,9 +166,9 @@ main { position: relative; z-index: 2; }
 .no-3d .side-left .detail { grid-column: 7 / span 6; }
 .no-3d .side-right .detail { grid-column: 1 / span 6; }
 .no-3d .detail-hull { background-size: 150% auto; background-position: 50% 92%; }
-.no-3d .detail-deck { background-size: 190% auto; background-position: 28% 58%; }
-.no-3d .detail-cabin { background-size: 240% auto; background-position: 58% 56%; }
-.no-3d .detail-rig { background-size: 120% auto; background-position: 50% 12%; }
+.no-3d .detail-deck { background-size: 200% auto; background-position: 22% 74%; }
+.no-3d .detail-cabin { background-size: 250% auto; background-position: 52% 72%; }
+.no-3d .detail-rig { background-size: 115% auto; background-position: 50% 22%; }
 .no-3d .detail-whole { background-size: auto 92%; background-position: 50% 50%; }
 
 /* Plan form */
