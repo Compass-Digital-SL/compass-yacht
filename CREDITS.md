@@ -27,7 +27,21 @@ move-horizontal, inlined as SVG.
 - `assets/img/water-normals.jpg`: water normal map generated for this concept (summed sine waves).
 - `assets/og.jpg`, `assets/favicon.svg`: made for this concept, no third-party imagery.
 - Teak and sailcloth textures are drawn in the browser at load time.
-- No stock photographs are used. Nothing on the page shows a real boat, crew or premises.
+- Logbook photos: free stock from Unsplash under the Unsplash License (free to use, no
+  permission needed). Each licence was checked on the photo's own page on 2026-12-13. They are
+  samples of a charter day, not Halyard House's boat, crew or trips, and the page says so. Each
+  photo is credited on the card that shows it.
+
+| File | Photographer | Source | Licence | Checked | Used for |
+|---|---|---|---|---|---|
+| assets/photos/deck-sail.webp | Andrea Zignin | https://unsplash.com/photos/ZdMgEFcIdSw | Unsplash License | 2026-12-13 | Logbook 01, morning |
+| assets/photos/swim-stop.webp (+ -640) | Margo Evardson | https://unsplash.com/photos/HAj6WQ0-ujU | Unsplash License | 2026-12-13 | Logbook 02, swim stop |
+| assets/photos/lunch-on-deck.webp (+ -640) | Quan Nguyen | https://unsplash.com/photos/SzYmiYn9NBk | Unsplash License | 2026-12-13 | Logbook 03, lunch on deck |
+| assets/photos/quiet-bay.webp (+ -640) | Jagdeep Singh | https://unsplash.com/photos/JMTNldvwjkI | Unsplash License | 2026-12-13 | Logbook 04, a quiet bay |
+| assets/photos/sunset-sail.webp (+ -640) | Markos Mant | https://unsplash.com/photos/0nKRq0IknHw | Unsplash License | 2026-12-13 | Logbook 05, sunset run |
+| assets/photos/at-anchor.webp | Florian van Schreven | https://unsplash.com/photos/ZFMJ5xECg2I | Unsplash License | 2026-12-13 | Logbook 06, at anchor |
+
+The files are cropped and re-encoded as WebP; nothing else is changed.
 
 ## Method
 

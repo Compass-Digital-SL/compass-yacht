@@ -80,3 +80,20 @@ test('3D starts only after every constant it uses is declared', () => {
     assert.ok(js.indexOf(name) > -1 && js.indexOf(name) < start, `${name} must come before the start block`);
   }
 });
+
+test('every logbook photo is credited and listed in CREDITS.md', () => {
+  const credits = readFileSync(join(root, 'CREDITS.md'), 'utf8');
+  const cards = html.match(/<li class="log-card[\s\S]*?<\/li>/g) || [];
+  assert.ok(cards.length >= 6, `found ${cards.length} logbook cards`);
+  for (const card of cards) {
+    const full = card.match(/data-full="([^"]+)"/)[1];
+    assert.ok(existsSync(join(root, full)), full);
+    assert.match(card, /data-credit="Photo: [^"]+ on Unsplash"/);
+    const link = card.match(/href="(https:\/\/unsplash\.com\/photos\/[\w-]+)"/)[1];
+    assert.ok(credits.includes(link), `${link} missing from CREDITS.md`);
+    assert.ok(credits.includes(full), `${full} missing from CREDITS.md`);
+  }
+  for (const m of html.matchAll(/srcset="([^"]+)"/g)) {
+    for (const part of m[1].split(',')) assert.ok(existsSync(join(root, part.trim().split(' ')[0])), part);
+  }
+});

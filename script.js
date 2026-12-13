@@ -50,7 +50,7 @@ function setupForm() {
     const dateValue = data.get('date');
     const date = dateValue ? dateFmt.format(new Date(dateValue + 'T00:00:00')) : 'Flexible';
     const lines = [
-      'Hello Compass Digital, I saw the Halyard House concept and would like to plan a charter.',
+      'Hello Compass Digital, I saw the Halyard House concept and would like to request a charter booking.',
       `Kind of sail: ${data.get('format')}`,
       `Coast: ${data.get('coast')}`,
       `Preferred date: ${date}`,
@@ -925,6 +925,84 @@ function setupFlatStory() {
   chapters.forEach((c) => io.observe(c));
 }
 
+// Logbook: the scroll flies you forward through six photos, each one rushing past as the next comes in.
+function setupLogbook() {
+  const section = document.getElementById('logbook');
+  if (!section) return;
+  const cards = [...section.querySelectorAll('.log-card')];
+  const intro = section.querySelector('.logbook-intro');
+  const now = section.querySelector('.log-now');
+  const viewer = document.querySelector('.log-viewer');
+  setupViewer(cards, viewer);
+  if (reduceMotion) { section.classList.add('is-grid'); return; }
+
+  const n = cards.length;
+  let top = 0, span = 1, tiltX = 0, tiltY = 0, tx = 0, ty = 0, queued = false, shown = -1;
+  const measure = () => { top = section.offsetTop; span = Math.max(1, section.offsetHeight - innerHeight); };
+  const render = () => {
+    queued = false;
+    tiltX += (tx - tiltX) * 0.12; tiltY += (ty - tiltY) * 0.12;
+    const t = Math.min(1, Math.max(0, (scrollY - top) / span));
+    const side = smallScreen() ? 0.06 : 0.22;
+    let front = 0;
+    cards.forEach((card, i) => {
+      const d = t * (n + 0.6) - i - 0.3; // 0 = the card is at the screen, below 0 still far ahead, above 0 flying past
+      const z = d * 1000;
+      const x = (i % 2 ? -1 : 1) * side * innerWidth * (1 - Math.min(1, Math.max(0, d + 0.15)) * 0.85);
+      const y = (i % 3 - 1) * innerHeight * 0.04;
+      const rot = (i % 2 ? 1 : -1) * 10 * Math.max(0, -d) + tiltX * 6;
+      const op = d < -2.2 ? 0 : d < -1.4 ? (d + 2.2) / 0.8 : d < 0.35 ? 1 : Math.max(0, 1 - (d - 0.35) / 0.35);
+      card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rot.toFixed(2)}deg) rotateX(${(-tiltY * 5).toFixed(2)}deg)`;
+      card.style.opacity = op.toFixed(3);
+      card.style.zIndex = String(10 + i);
+      card.style.visibility = op < 0.01 ? 'hidden' : 'visible';
+      if (d > -0.5) front = i;
+    });
+    const fade = 1 - smooth(0.02, 0.1, t);
+    intro.style.opacity = fade.toFixed(3);
+    intro.style.translate = `0 ${((1 - fade) * -40).toFixed(1)}px`;
+    intro.style.visibility = fade < 0.01 ? 'hidden' : 'visible';
+    if (front !== shown) { shown = front; now.textContent = String(front + 1).padStart(2, '0'); }
+    if (Math.abs(tx - tiltX) > 0.001 || Math.abs(ty - tiltY) > 0.001) queue();
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
+  section.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; queue();
+  });
+  section.addEventListener('pointerleave', () => { tx = 0; ty = 0; queue(); });
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', () => { measure(); queue(); });
+  addEventListener('load', () => { measure(); queue(); });
+  measure(); render();
+}
+
+// Tap a photo to see it full size; arrows and Esc work too, and focus goes back to the photo you opened.
+function setupViewer(cards, viewer) {
+  if (!viewer || typeof viewer.showModal !== 'function') return;
+  const img = viewer.querySelector('img');
+  const credit = viewer.querySelector('.log-viewer-credit');
+  let at = 0, opener = null;
+  const show = (i) => {
+    at = (i + cards.length) % cards.length;
+    const card = cards[at], thumb = card.querySelector('img');
+    img.src = card.dataset.full; img.alt = thumb.alt;
+    img.width = Number(thumb.getAttribute('width')); img.height = Number(thumb.getAttribute('height'));
+    credit.textContent = `${at + 1} of ${cards.length}. ${card.dataset.credit}`;
+  };
+  cards.forEach((card, i) => card.querySelector('.log-open').addEventListener('click', (e) => {
+    opener = e.currentTarget; show(i); viewer.showModal();
+  }));
+  viewer.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => show(at + Number(b.dataset.step))));
+  viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(at + 1);
+    if (e.key === 'ArrowLeft') show(at - 1);
+  });
+  viewer.addEventListener('close', () => { if (opener) opener.focus(); });
+}
+
 function smooth(e0, e1, x) {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
@@ -934,6 +1012,7 @@ function smooth(e0, e1, x) {
 
 fillContacts();
 setupForm();
+try { setupLogbook(); } catch (err) { console.warn('Logbook motion unavailable, showing the photo grid', err); document.getElementById('logbook')?.classList.add('is-grid'); }
 
 let scene3d = null;
 try { scene3d = createScene(document.getElementById('scene')); } catch (err) { console.warn('3D scene unavailable, showing the still version', err); scene3d = null; }

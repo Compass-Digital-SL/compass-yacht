@@ -46,9 +46,12 @@ the cabin lamps and the anchor light come on and the first stars appear.
 **Scroll story.** 0 sunrise (hero, the boat small on a glittering sea) → 1 morning, under way
 (the hull, wake and bow foam) → 2 midday, on deck (standing at the wheel looking forward) →
 3 afternoon, up the mast (the monsoon seasons) → 4 dusk, at anchor (the cabin) → 5 blue hour,
-"Plan your charter" on dark glass.
+"Request a charter booking" on dark glass. Between the cabin and the booking, a logbook: six real
+photos of a charter day (credited Unsplash samples) that the scroll flies you through in CSS 3D,
+one rushing past as the next arrives; tap one to open it full size.
 
-**Main action.** Plan a charter (form writes a WhatsApp or email message; nothing is booked).
+**Main action.** Request a charter booking (the form writes a WhatsApp or email message to Compass
+Digital; nothing is paid).
 
 ## Choices
 
@@ -76,6 +79,6 @@ the cabin lamps and the anchor light come on and the first stars appear.
 
 ## Don't
 
-- No photos posing as the brand's boat or crew; no prices, ratings or reviews.
+- No photos posing as the brand's boat or crew (the logbook photos are labelled samples); no prices, ratings or reviews.
 - No eyebrow labels or uppercase tracked labels.
 - Don't reuse Bodoni Moda as a display face on another org page.

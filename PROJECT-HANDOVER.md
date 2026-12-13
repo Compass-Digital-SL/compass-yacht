@@ -14,8 +14,8 @@ Concept landing page for the Compass Digital showcase. Built 2026-12-13.
   real boat's figures and the real offer.
 - Season line ("south coast about November to April, east coast about May to September") is general
   monsoon guidance; confirm with the operator's own season.
-- Real photographs of the actual boat, crew and anchorages: none are used yet (the page is 3D-led).
-  Add licensed photos and credit them in `CREDITS.md`.
+- Logbook photos are Unsplash samples (see `CREDITS.md`). Swap them for photos of the real boat,
+  crew and anchorages, keep the `data-full` and `data-credit` attributes, and update the credits.
 - Logo: `assets/favicon.svg` is a placeholder sail mark.
 - If a real model of the boat exists (glTF under 2 MB), it can replace the procedural yacht in
   `script.js` `buildYacht()`; keep the four part groups (hull, deck, cabin, rig) for the story.

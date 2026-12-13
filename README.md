@@ -1,8 +1,8 @@
 # Halyard House (compass-yacht)
 
 A Compass Digital portfolio concept: a landing page for a fictional sailing yacht charter on
-Sri Lanka's south and east coasts. Halyard House is not a real business; nothing on the page can be
-booked or paid.
+Sri Lanka's south and east coasts. Halyard House is not a real business; the booking request goes to
+Compass Digital on WhatsApp or by email and nothing is paid. The logbook photos are credited Unsplash samples.
 
 Live: https://compass-yacht.vercel.app
 
