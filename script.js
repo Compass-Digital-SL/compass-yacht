@@ -381,12 +381,12 @@ function sailGeometry(a, b, c, camber, side) {
 
 // One camera and explode state per chapter: hero, hull, deck, cabin, rig, plan.
 const FRAMES = [
-  { ex: 0, focus: -1, yaw: -0.62, pitch: 0.16, dist: 21, ty: 2.6, shift: 0.22 },
-  { ex: 1, focus: 0, yaw: -1.0, pitch: 0.02, dist: 12.5, ty: -1.9, shift: 0.2 },
-  { ex: 1, focus: 1, yaw: 0.55, pitch: 0.62, dist: 11, ty: -0.2, shift: -0.2 },
-  { ex: 1, focus: 2, yaw: -0.4, pitch: 0.42, dist: 9.5, ty: 1.0, shift: 0.2 },
-  { ex: 1, focus: 3, yaw: 0.85, pitch: 0.1, dist: 22, ty: 4.6, shift: -0.2 },
-  { ex: 0, focus: -1, yaw: -2.55, pitch: 0.18, dist: 21, ty: 2.6, shift: 0.24 },
+  { ex: 0, focus: -1, yaw: -0.62, pitch: 0.16, dist: 23.5, ty: 2.3, shift: 0.22 },
+  { ex: 1, focus: 0, yaw: -1.0, pitch: 0.02, dist: 12.5, ty: -1.9, shift: 0.24 },
+  { ex: 1, focus: 1, yaw: 0.7, pitch: 0.62, dist: 14.5, ty: -0.2, shift: -0.24 },
+  { ex: 1, focus: 2, yaw: -0.4, pitch: 0.42, dist: 9.5, ty: 1.0, shift: 0.22 },
+  { ex: 1, focus: 3, yaw: 0.85, pitch: 0.1, dist: 22, ty: 4.6, shift: -0.22 },
+  { ex: 0, focus: -1, yaw: -2.55, pitch: 0.18, dist: 23.5, ty: 2.3, shift: 0.24 },
 ];
 const EXPLODE = [-1.25, 0, 1.05, 2.25];
 const CALLOUTS = [
@@ -467,7 +467,7 @@ function setupStory(ctx) {
     yacht.group.rotation.y = (1 - intro) * 0.5;
 
     const yaw = s.yaw + pointer * 0.05;
-    const dist = s.dist * (mobile ? 1.25 : 1);
+    const dist = s.dist * (mobile ? 1.75 : 1);
     target.set(0, s.ty, 0);
     camera.position.set(
       Math.sin(yaw) * Math.cos(s.pitch) * dist,
@@ -477,7 +477,7 @@ function setupStory(ctx) {
     camera.lookAt(target);
     const w = innerWidth, h = innerHeight;
     const shiftX = mobile ? 0 : -s.shift * w;
-    const shiftY = mobile ? h * 0.2 : 0;
+    const shiftY = mobile ? h * 0.25 : 0;
     camera.setViewOffset(w, h, shiftX, shiftY, w, h);
     renderer.render(scene, camera);
 
